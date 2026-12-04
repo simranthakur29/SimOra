@@ -1,0 +1,548 @@
+/* ==========================================================================
+   SimOra Design System — Luxury Fashion Meets Modern SaaS
+   ========================================================================== */
+:root {
+  --sim-sidebar: #2b184a;
+  --sim-sidebar-hover: #3b2463;
+  --sim-accent: #5b3e96;
+  --sim-accent-bright: #6d4aff;
+  --sim-lavender-bg: #f3eef9;
+  --sim-lavender-soft: #e9dff7;
+  --sim-navy: #18182f;
+  --sim-muted: #6b7280;
+  --sim-border: #ece7f3;
+  --sim-bg: #faf9fc;
+  --sim-white: #ffffff;
+  --sim-radius: 16px;
+  --sim-shadow: 0 10px 30px -10px rgba(43, 24, 74, 0.08);
+  --sim-font-sans: 'Inter', 'Manrope', system-ui, -apple-system, sans-serif;
+  --sim-font-serif: 'Playfair Display', Georgia, serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--sim-font-sans);
+  background-color: var(--sim-bg);
+  color: var(--sim-navy);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { text-decoration: none; color: inherit; }
+
+/* Storefront Shell with Left Violet Sidebar (Reference 1) */
+.sim-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sim-sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #2b184a 0%, #21113b 100%);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 24px 16px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  z-index: 1040;
+  transition: transform 0.3s ease;
+}
+
+.sim-brand {
+  text-align: center;
+  padding: 8px 0 22px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sim-brand-logo {
+  font-family: var(--sim-font-serif);
+  font-size: 1.55rem;
+  letter-spacing: 0.14em;
+  font-weight: 600;
+  color: #fff;
+}
+
+.sim-brand-sub {
+  font-size: 0.65rem;
+  letter-spacing: 0.25em;
+  color: rgba(255, 255, 255, 0.65);
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.sim-cat-list {
+  list-style: none;
+  padding: 16px 0;
+  margin: 0;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.sim-cat-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.88rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  margin-bottom: 4px;
+}
+
+.sim-cat-link:hover,
+.sim-cat-link.active {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.sim-promo-card {
+  background: linear-gradient(135deg, #4b2d7f 0%, #371f62 100%);
+  border-radius: 16px;
+  padding: 18px 14px;
+  text-align: left;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.sim-promo-card .promo-tag {
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #d6c5f5;
+}
+
+.sim-promo-card h5 {
+  font-family: var(--sim-font-serif);
+  font-size: 1.55rem;
+  margin: 4px 0 6px;
+  color: #fff;
+}
+
+.sim-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Top Navbar */
+.sim-topbar {
+  background: var(--sim-white);
+  border-bottom: 1px solid var(--sim-border);
+  padding: 14px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+}
+
+.sim-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sim-nav-links a {
+  color: var(--sim-muted);
+  padding-bottom: 4px;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s ease;
+}
+
+.sim-nav-links a:hover,
+.sim-nav-links a.active {
+  color: var(--sim-accent);
+  border-bottom-color: var(--sim-accent);
+}
+
+.sim-search-box {
+  position: relative;
+  width: 280px;
+  max-width: 100%;
+}
+
+.sim-search-box input {
+  width: 100%;
+  padding: 9px 16px 9px 38px;
+  border-radius: 999px;
+  border: 1px solid var(--sim-border);
+  background: var(--sim-bg);
+  font-size: 0.85rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.sim-search-box input:focus {
+  border-color: var(--sim-accent);
+  background: #fff;
+}
+
+.sim-search-box i {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--sim-muted);
+  font-size: 0.85rem;
+}
+
+.sim-icon-btn {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--sim-navy);
+  background: var(--sim-bg);
+  transition: all 0.2s;
+}
+
+.sim-icon-btn:hover {
+  background: var(--sim-lavender-bg);
+  color: var(--sim-accent);
+}
+
+.sim-badge-count {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  background: var(--sim-accent);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+}
+
+/* Hero Banner */
+.sim-hero {
+  background: linear-gradient(120deg, #f5f1fb 0%, #e8ddf7 100%);
+  border-radius: 22px;
+  padding: 44px 48px;
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: center;
+  gap: 24px;
+}
+
+.sim-hero-eyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--sim-accent);
+  font-weight: 700;
+}
+
+.sim-hero-title {
+  font-family: var(--sim-font-serif);
+  font-size: clamp(2rem, 3.8vw, 3.1rem);
+  line-height: 1.12;
+  color: var(--sim-navy);
+  margin: 10px 0 14px;
+}
+
+.sim-hero-title span {
+  font-style: italic;
+  color: var(--sim-accent);
+}
+
+.sim-btn-primary {
+  background: var(--sim-accent);
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 11px 24px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.sim-btn-primary:hover {
+  background: #472d7a;
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.sim-btn-outline {
+  background: transparent;
+  color: var(--sim-navy);
+  border: 1px solid #cbbce6;
+  border-radius: 999px;
+  padding: 11px 22px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+}
+
+.sim-btn-outline:hover {
+  border-color: var(--sim-accent);
+  color: var(--sim-accent);
+  background: rgba(255, 255, 255, 0.6);
+}
+
+/* Product Card */
+.sim-product-card {
+  background: var(--sim-white);
+  border: 1px solid var(--sim-border);
+  border-radius: var(--sim-radius);
+  overflow: hidden;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.sim-product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--sim-shadow);
+}
+
+.sim-product-img-wrap {
+  position: relative;
+  background: var(--sim-lavender-bg);
+  aspect-ratio: 4 / 4.2;
+  overflow: hidden;
+}
+
+.sim-product-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.sim-product-card:hover .sim-product-img-wrap img {
+  transform: scale(1.04);
+}
+
+.sim-badge-new {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: var(--sim-accent);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sim-wishlist-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--sim-navy);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.sim-wishlist-btn:hover,
+.sim-wishlist-btn.active {
+  color: #e11d48;
+  background: #fff;
+}
+
+.sim-product-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.sim-product-title {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--sim-navy);
+  margin-bottom: 4px;
+}
+
+.sim-product-desc {
+  font-size: 0.78rem;
+  color: var(--sim-muted);
+  line-height: 1.45;
+  margin-bottom: 10px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.sim-cart-circle-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: none;
+  background: var(--sim-accent);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.sim-cart-circle-btn:hover {
+  background: #432874;
+  transform: scale(1.06);
+}
+
+/* Dashboard Cards (Reference 2) */
+.dash-kpi-card {
+  background: var(--sim-white);
+  border: 1px solid var(--sim-border);
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: 0 6px 20px -12px rgba(43, 24, 74, 0.12);
+}
+
+.dash-status-pill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  display: inline-block;
+}
+
+.status-pending { background: #fef3c7; color: #92400e; }
+.status-confirmed, .status-processing { background: #e0e7ff; color: #3730a3; }
+.status-shipped { background: #dbeafe; color: #1e40af; }
+.status-delivered, .status-approved, .status-active, .status-paid { background: #dcfce7; color: #166534; }
+.status-cancelled, .status-rejected, .status-suspended { background: #fee2e2; color: #991b1b; }
+
+/* Responsive Breakpoints */
+@media (max-width: 991.98px) {
+  .sim-sidebar {
+    position: fixed;
+    left: 0;
+    transform: translateX(-100%);
+  }
+  .sim-sidebar.open {
+    transform: translateX(0);
+  }
+  .sim-nav-links {
+    display: none;
+  }
+  .sim-hero {
+    grid-template-columns: 1fr;
+    padding: 28px 22px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .sim-topbar {
+    padding: 12px 16px;
+  }
+  .sim-search-box {
+    display: none;
+  }
+}
+
+/* Reference 1 Horizontal Split Product Card */
+.sim-ref-card {
+  background: #fff;
+  border: 1px solid var(--sim-border);
+  border-radius: 16px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  height: 100%;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.sim-ref-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--sim-shadow);
+}
+.sim-ref-card-img {
+  position: relative;
+  background: var(--sim-lavender-bg);
+  min-height: 210px;
+}
+.sim-ref-card-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sim-ref-card-body {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Reference 2 Dashboard Theme */
+.dash-body {
+  background: linear-gradient(135deg, #f5f0ff 0%, #ede9fe 48%, #ddd6fe 100%);
+  min-height: 100vh;
+}
+.dash-sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  border-right: 1px solid #ece7f3;
+  padding: 24px 16px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+.dash-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  color: #4b5563;
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin-bottom: 4px;
+  transition: all 0.2s;
+}
+.dash-nav-link:hover,
+.dash-nav-link.active {
+  background: linear-gradient(90deg, #ede9fe 0%, #f5f3ff 100%);
+  color: #5b3e96;
+  font-weight: 600;
+}
+@media (max-width: 991.98px) {
+  .dash-sidebar { position: fixed; left: 0; z-index: 1040; transform: translateX(-100%); transition: transform 0.3s; }
+  .dash-sidebar.open { transform: translateX(0); }
+}
