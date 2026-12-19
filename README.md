@@ -1,5 +1,7 @@
 # SimOra — Premium Multi-Vendor E-Commerce Marketplace
 
+ Running Command C:\xampp\php\php.exe -S localhost:8000 -t public
+
 A production-style multi-vendor e-commerce marketplace built with **Core PHP 8.2+**, **PDO / MySQL 8+**, **Bootstrap 5**, **Chart.js**, and **SweetAlert2**.
 
 ## Features
