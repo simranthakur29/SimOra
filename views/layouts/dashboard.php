@@ -31,6 +31,7 @@ $errorMsg = flash('error');
       <ul class="list-unstyled m-0">
         <?php if ($role === 'admin'): ?>
           <li><a href="<?= url('/admin/dashboard') ?>" class="dash-nav-link <?= $currentUri === '/admin/dashboard' ? 'active' : '' ?>"><i class="fa-solid fa-chart-pie fa-fw"></i> Dashboard</a></li>
+          <li><a href="<?= url('/admin/products') ?>" class="dash-nav-link <?= $currentUri === '/admin/products' ? 'active' : '' ?>"><i class="fa-solid fa-boxes-stacked fa-fw"></i> Products</a></li>
           <li><a href="<?= url('/admin/sellers') ?>" class="dash-nav-link <?= $currentUri === '/admin/sellers' ? 'active' : '' ?>"><i class="fa-solid fa-store fa-fw"></i> Sellers</a></li>
           <li><a href="<?= url('/admin/users') ?>" class="dash-nav-link <?= $currentUri === '/admin/users' ? 'active' : '' ?>"><i class="fa-solid fa-users fa-fw"></i> Users</a></li>
           <li><a href="<?= url('/admin/categories') ?>" class="dash-nav-link <?= $currentUri === '/admin/categories' ? 'active' : '' ?>"><i class="fa-solid fa-layer-group fa-fw"></i> Categories</a></li>

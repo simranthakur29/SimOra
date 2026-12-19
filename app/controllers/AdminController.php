@@ -18,15 +18,169 @@ class AdminController
             'commission'      => (float)$pdo->query("SELECT COALESCE(SUM(commission_amount),0) FROM commissions")->fetchColumn(),
         ];
 
+        $chartStart = new DateTimeImmutable('first day of this month');
+        $chartStart = $chartStart->modify('-5 months');
+        $chartData = [];
+        for ($i = 0; $i < 6; $i++) {
+            $month = $chartStart->modify('+' . $i . ' months');
+            $chartData[$month->format('Y-m')] = [
+                'label' => $month->format('M Y'),
+                'revenue' => 0.0,
+                'orders' => 0,
+            ];
+        }
+        $monthlyOrders = $pdo->prepare(
+            "SELECT DATE_FORMAT(created_at, '%Y-%m') AS month,
+                    COALESCE(SUM(total_amount), 0) AS revenue,
+                    COUNT(*) AS order_count
+             FROM orders
+             WHERE created_at >= ? AND order_status != 'cancelled'
+             GROUP BY DATE_FORMAT(created_at, '%Y-%m')"
+        );
+        $monthlyOrders->execute([$chartStart->format('Y-m-d 00:00:00')]);
+        foreach ($monthlyOrders->fetchAll() as $row) {
+            if (isset($chartData[$row['month']])) {
+                $chartData[$row['month']]['revenue'] = (float)$row['revenue'];
+                $chartData[$row['month']]['orders'] = (int)$row['order_count'];
+            }
+        }
+
         $recentOrders = $pdo->query('SELECT o.*, u.name AS customer_name FROM orders o JOIN users u ON o.user_id = u.id ORDER BY o.created_at DESC LIMIT 6')->fetchAll();
         $pendingSellers = $pdo->query('SELECT * FROM seller_profiles WHERE approval_status = "pending" ORDER BY created_at DESC LIMIT 5')->fetchAll();
 
         view('admin/dashboard', [
             'pageTitle'      => 'Super Admin — SimOra',
             'stats'          => $stats,
+            'chartData'      => array_values($chartData),
             'recentOrders'   => $recentOrders,
             'pendingSellers' => $pendingSellers,
         ], 'layouts/dashboard');
+    }
+
+    public function products(): void
+    {
+        AuthMiddleware::requireRole('admin');
+        $pdo = Database::getConnection();
+        $query = trim((string)($_GET['q'] ?? ''));
+        $status = (string)($_GET['status'] ?? '');
+        $allowedStatuses = ['active', 'draft', 'pending', 'rejected', 'out_of_stock'];
+        if (!in_array($status, $allowedStatuses, true)) {
+            $status = '';
+        }
+
+        $where = [];
+        $params = [];
+        if ($query !== '') {
+            $where[] = '(p.name LIKE ? OR p.sku LIKE ? OR sp.store_name LIKE ?)';
+            $term = '%' . $query . '%';
+            $params = [$term, $term, $term];
+        }
+        if ($status !== '') {
+            $where[] = 'p.status = ?';
+            $params[] = $status;
+        }
+        $whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
+
+        $count = $pdo->prepare(
+            "SELECT COUNT(*) FROM products p
+             JOIN seller_profiles sp ON p.seller_id = sp.id
+             {$whereSql}"
+        );
+        $count->execute($params);
+        $total = (int)$count->fetchColumn();
+
+        $perPage = 25;
+        $totalPages = max(1, (int)ceil($total / $perPage));
+        $page = min(max(1, (int)($_GET['page'] ?? 1)), $totalPages);
+        $offset = ($page - 1) * $perPage;
+        $products = $pdo->prepare(
+            "SELECT p.id, p.name, p.sku, p.status, p.regular_price, p.sale_price,
+                    p.stock_qty, p.is_featured, p.created_at, c.name AS category_name,
+                    sp.store_name,
+                    (SELECT image_path FROM product_images pi
+                     WHERE pi.product_id = p.id
+                     ORDER BY pi.is_primary DESC, pi.sort_order ASC LIMIT 1) AS primary_image
+             FROM products p
+             JOIN categories c ON p.category_id = c.id
+             JOIN seller_profiles sp ON p.seller_id = sp.id
+             {$whereSql}
+             ORDER BY p.created_at DESC, p.id DESC
+             LIMIT {$perPage} OFFSET {$offset}"
+        );
+        $products->execute($params);
+
+        view('admin/products', [
+            'pageTitle' => 'Product Management — SimOra Admin',
+            'products' => $products->fetchAll(),
+            'query' => $query,
+            'status' => $status,
+            'page' => $page,
+            'totalPages' => $totalPages,
+            'total' => $total,
+        ], 'layouts/dashboard');
+    }
+
+    public function updateProduct(): void
+    {
+        AuthMiddleware::requireRole('admin');
+        require_csrf();
+
+        $productId = (int)($_POST['product_id'] ?? 0);
+        $action = (string)($_POST['action'] ?? '');
+        $returnParams = [];
+        $returnQuery = trim(substr((string)($_POST['filter_q'] ?? ''), 0, 100));
+        $returnStatus = (string)($_POST['filter_status'] ?? '');
+        $returnPage = max(1, (int)($_POST['filter_page'] ?? 1));
+        if ($returnQuery !== '') {
+            $returnParams['q'] = $returnQuery;
+        }
+        if (in_array($returnStatus, ['active', 'draft', 'pending', 'rejected', 'out_of_stock'], true)) {
+            $returnParams['status'] = $returnStatus;
+        }
+        if ($returnPage > 1) {
+            $returnParams['page'] = $returnPage;
+        }
+        $returnUrl = '/admin/products' . ($returnParams ? '?' . http_build_query($returnParams) : '');
+        $pdo = Database::getConnection();
+
+        if ($productId <= 0) {
+            flash('error', 'Invalid product.');
+            redirect($returnUrl);
+        }
+
+        if ($action === 'status') {
+            $status = (string)($_POST['status'] ?? '');
+            if (!in_array($status, ['active', 'draft', 'pending', 'rejected', 'out_of_stock'], true)) {
+                flash('error', 'Invalid product status.');
+                redirect($returnUrl);
+            }
+            $stmt = $pdo->prepare('UPDATE products SET status = ? WHERE id = ?');
+            $stmt->execute([$status, $productId]);
+        } elseif ($action === 'featured') {
+            $featured = (string)($_POST['is_featured'] ?? '');
+            if (!in_array($featured, ['0', '1'], true)) {
+                flash('error', 'Invalid featured setting.');
+                redirect($returnUrl);
+            }
+            $stmt = $pdo->prepare('UPDATE products SET is_featured = ? WHERE id = ?');
+            $stmt->execute([(int)$featured, $productId]);
+        } else {
+            flash('error', 'Invalid product action.');
+            redirect($returnUrl);
+        }
+
+        if ($stmt->rowCount() === 0) {
+            $exists = $pdo->prepare('SELECT 1 FROM products WHERE id = ?');
+            $exists->execute([$productId]);
+            if (!$exists->fetchColumn()) {
+                flash('error', 'Product not found.');
+                redirect($returnUrl);
+            }
+        }
+
+        log_activity((int)$_SESSION['user']['id'], 'admin_product_' . $action, 'product', $productId);
+        flash('success', 'Product updated.');
+        redirect($returnUrl);
     }
 
     public function sellers(): void
